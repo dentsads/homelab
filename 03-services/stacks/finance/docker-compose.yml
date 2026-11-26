@@ -11,6 +11,34 @@ services:
       # Bind to localhost only - Caddy handles TLS and ingress.
       - "127.0.0.1:8086:5006"
 
+  importer:
+    build:
+      context: ./importer
+    container_name: finance-importer
+    restart: unless-stopped
+    environment:
+      - PORT=8088
+      - DATA_DIR=/state
+      - ACTUAL_SERVER_URL=http://actual_server:5006
+      - ACTUAL_BUDGET_SYNC_ID=${ACTUAL_BUDGET_SYNC_ID}
+      - ACTUAL_SERVER_PASSWORD=${ACTUAL_SERVER_PASSWORD:-}
+      - ACTUAL_SESSION_TOKEN=${ACTUAL_SESSION_TOKEN:-}
+      - ACTUAL_E2E_PASSWORD=${ACTUAL_E2E_PASSWORD:-}
+      - HMAC_PEPPER=${HMAC_PEPPER}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - APP_PASSWORD_HASH=${APP_PASSWORD_HASH:-}
+      - APP_PASSWORD=${APP_PASSWORD:-}
+      - COOKIE_SECURE=${COOKIE_SECURE:-true}
+      - LOG_LEVEL=${IMPORTER_LOG_LEVEL:-info}
+      - BANK_PROFILE_PATH=config/bank-profile.json
+    volumes:
+      - import_state:/state
+    ports:
+      # Bind to localhost only - Caddy handles TLS and ingress.
+      - "127.0.0.1:8088:8088"
+    depends_on:
+      - actual_server
+
   unzip-db:
     image: alpine:3.24.3
     container_name: finance-unzip-db
@@ -50,3 +78,4 @@ services:
 volumes:
   data:
   grafana_data:
+  import_state:

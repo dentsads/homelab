@@ -62,6 +62,11 @@ grafana-finance.homelab.548796327.xyz {
     reverse_proxy 127.0.0.1:8087
 }
 
+# --- Finance: Bank statement importer ---
+import-finance.homelab.548796327.xyz {
+    reverse_proxy 127.0.0.1:8088
+}
+
 # --- ComfyUI (CPU UI; generations offloaded to Modal GPUs) ---
 # NOTE: no authentication - anyone who can reach this URL can spend Modal credits.
 comfyui.homelab.548796327.xyz {

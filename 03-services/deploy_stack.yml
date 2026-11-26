@@ -74,7 +74,7 @@
       shell: >
         docker compose
         {% if secrets_env_file is defined %}--env-file secrets.env{% endif %}
-        up -d --remove-orphans
+        up -d --build --remove-orphans
       args:
         chdir: "{{ remote_stacks_dir }}/{{ stack_name }}"
       register: compose_out

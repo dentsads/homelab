@@ -7,3 +7,6 @@ volume_restore_owners:
   finance_grafana_data:
     owner: "472"
     group: "root"
+  finance_import_state:
+    owner: "1000"
+    group: "1000"

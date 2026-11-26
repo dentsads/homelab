@@ -1,0 +1,10 @@
+node_modules
+npm-debug.log*
+.env
+.env.*
+backups
+test/throwaway
+test/fixtures
+.git
+.gitignore
+README.md

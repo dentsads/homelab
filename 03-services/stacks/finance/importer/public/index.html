@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Bank Statement Importer</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section id="login-view" class="card login-card" hidden>
+        <h1>Bank Statement Importer</h1>
+        <p class="muted">Sign in to import statements into Actual Budget.</p>
+        <form id="login-form" autocomplete="current-password">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required autofocus />
+          <button type="submit" id="login-button">Sign in</button>
+          <p id="login-error" class="error" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="app-view" hidden>
+        <header class="topbar">
+          <div>
+            <h1>Bank Statement Importer</h1>
+            <p class="muted" id="connection-status">Checking Actual connection…</p>
+          </div>
+          <button type="button" id="logout-button" class="secondary">Sign out</button>
+        </header>
+
+        <section class="card">
+          <h2>Upload statements</h2>
+          <p class="muted">
+            Drop unprocessed CSV files here. The importer removes the configured preamble,
+            parses the semicolon-delimited rows, and checks every row against Actual and the
+            local import ledger before adding anything.
+          </p>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload CSV files">
+            <strong>Drop CSV files here</strong>
+            <span>or click to choose files</span>
+            <input id="file-input" type="file" accept=".csv,text/csv" multiple hidden />
+          </div>
+          <ul id="selected-files" class="file-list"></ul>
+          <div class="actions">
+            <button type="button" id="preview-button" disabled>Preview import</button>
+            <button type="button" id="clear-button" class="secondary" disabled>Clear selection</button>
+          </div>
+          <p id="upload-error" class="error" role="alert"></p>
+        </section>
+
+        <section id="preview-section" class="card" hidden>
+          <h2>Preview</h2>
+          <p class="muted">
+            Nothing has been written yet. Rows already present in Actual or in the ledger are
+            skipped.
+          </p>
+          <div id="preview-files" class="preview-list"></div>
+          <div class="actions">
+            <button type="button" id="import-button" disabled>Import new transactions</button>
+            <button type="button" id="cancel-preview-button" class="secondary">Cancel</button>
+          </div>
+          <p id="import-error" class="error" role="alert"></p>
+        </section>
+
+        <section id="result-section" class="card" hidden>
+          <h2>Import result</h2>
+          <div id="result-files" class="preview-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <h2>Import history</h2>
+            <button type="button" id="refresh-history" class="secondary small">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Imported</th>
+                  <th>Account</th>
+                  <th>Period</th>
+                  <th>Rows</th>
+                  <th>Added</th>
+                  <th>Already present</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="history-body">
+                <tr><td colspan="7" class="muted">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "description": "Synthetic fixture profile used by test/smoke.js and the throwaway integration harness.",
+  "filenameRegex": "^statement_(?<iban>[A-Z]{2}\\d{2}[A-Z0-9]{10,30})_(?<date>\\d{4}-\\d{2}-\\d{2})\\.csv$",
+  "filenameDateFormat": "YYYY-MM-DD",
+  "preambleLines": 13,
+  "footerLines": 0,
+  "delimiter": ";",
+  "encoding": "utf8",
+  "header": true,
+  "columns": {
+    "date": "Date",
+    "payee": "Payee",
+    "memo": "Memo",
+    "amount": "Amount",
+    "currency": "Currency",
+    "reference": "Reference"
+  },
+  "dateFormat": "YYYY-MM-DD",
+  "amount": {
+    "decimalSeparator": ",",
+    "thousandsSeparator": ".",
+    "flip": false,
+    "decimalPlaces": 2
+  },
+  "defaultCleared": true,
+  "currency": "EUR",
+  "requireCurrencyMatch": true
+}

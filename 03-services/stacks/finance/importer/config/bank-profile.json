@@ -1,0 +1,30 @@
+{
+  "description": "Generic German bank statement profile. Verify columns, date format and amount sign against a real CSV before relying on it.",
+  "filenameRegexes": [
+    "^.*?(?<iban>[A-Z]{2}\\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?)(?![A-Z0-9]).*?(?<date>\\d{4}[-_.]?\\d{2}[-_.]?\\d{2}|\\d{2}[._-]\\d{2}[._-]\\d{4}|\\d{8}).*\\.csv$"
+  ],
+  "filenameDateFormat": ["YYYY-MM-DD", "DD.MM.YYYY", "DD/MM/YYYY", "YYYYMMDD"],
+  "preambleLines": 13,
+  "footerLines": 0,
+  "delimiter": ";",
+  "encoding": "utf8",
+  "header": true,
+  "columns": {
+    "date": ["Buchungstag", "Buchungsdatum", "Datum", "Valutadatum", "Date"],
+    "payee": ["Auftraggeber", "Auftraggeber/Empfänger", "Empfänger", "Zahlungspartner", "Name", "Payee"],
+    "memo": ["Verwendungszweck", "Buchungstext", "Vorgang", "Beschreibung", "Memo", "Description"],
+    "amount": ["Betrag", "Umsatz", "Amount", "Wert"],
+    "currency": ["Währung", "Waehrung", "Currency"],
+    "reference": ["Referenz", "Referenznummer", "Transaktionsnummer", "Transaction ID", "Kundenreferenz", "Belegnummer"]
+  },
+  "dateFormat": ["DD.MM.YYYY", "YYYY-MM-DD", "DD/MM/YYYY", "DD.MM.YY"],
+  "amount": {
+    "decimalSeparator": ",",
+    "thousandsSeparator": ".",
+    "flip": false,
+    "decimalPlaces": 2
+  },
+  "defaultCleared": true,
+  "currency": "EUR",
+  "requireCurrencyMatch": false
+}

@@ -1,0 +1,22 @@
+Kontoauszug
+Bank Beispiel AG
+IBAN;DE89370400440532013000
+Zeitraum;01.01.2026-28.02.2026
+Erstellt am;01.03.2026
+Waehrung;EUR
+Hinweis;Synthetische Testdaten
+Hinweis;Ueberlappt mit Januar
+Seite;1
+Spalte;Wert
+Spalte;Wert
+Spalte;Wert
+Spalte;Wert
+Date;Payee;Memo;Amount;Currency;Reference
+2026-01-05;ACME GmbH;Invoice 1001;-42,50;EUR;REF-1001
+2026-01-09;Corner Shop;Coffee;3,80;EUR;
+2026-01-09;Corner Shop;Coffee;3,80;EUR;
+2026-01-20;Corner Shop;Coffee;3,80;EUR;
+2026-02-01;Employer;Salary February;2500,00;EUR;SAL-2026-02
+2026-02-03;Book Store;Books;-15,00;EUR;
+2026-02-03;Book Store;Books;-15,00;EUR;
+2026-02-10;Refund Co;Refund;12,00;EUR;REF-2001
