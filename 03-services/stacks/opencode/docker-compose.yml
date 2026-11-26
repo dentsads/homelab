@@ -37,6 +37,8 @@ services:
     volumes:
       # Persistent storage for OpenCode config and auth
       - opencode_config:/root/.local/share/opencode
+      # Shared worktree pool with OpenChamber (same path in both containers)
+      - /data/opencode-worktrees:/home/openchamber/.local/share/opencode/worktree
       # Docker socket for docker/act CLI
       - /var/run/docker.sock:/var/run/docker.sock
       # Working directory for repositories (shared with OpenChamber)

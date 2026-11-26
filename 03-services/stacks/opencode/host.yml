@@ -1,0 +1,11 @@
+---
+- name: Ensure shared OpenCode directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: debian
+    group: debian
+    mode: "2775"
+  loop:
+    - /data/workspaces
+    - /data/opencode-worktrees

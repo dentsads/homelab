@@ -26,6 +26,8 @@ services:
     volumes:
       - openchamber_config:/home/openchamber/.config/openchamber
       - openchamber_opencode_data:/home/openchamber/.local/share/opencode
+      # Shared worktree pool with OpenCode server (same path in both containers)
+      - /data/opencode-worktrees:/home/openchamber/.local/share/opencode/worktree
       - openchamber_opencode_state:/home/openchamber/.local/state/opencode
       - openchamber_opencode_config:/home/openchamber/.config/opencode
       - openchamber_ssh:/home/openchamber/.ssh

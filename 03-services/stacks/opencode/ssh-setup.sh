@@ -14,5 +14,9 @@ if [ -S /var/run/docker.sock ]; then
     addgroup root "$(getent group "$DOCKER_GID" | cut -d: -f1)"
 fi
 
+# Worktrees are owned by uid 1000 while OpenCode runs as root; allow git to
+# operate in them. Idempotent across container restarts.
+git config --global --replace-all safe.directory '*'
+
 umask 002
 exec opencode "$@"

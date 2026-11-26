@@ -1,0 +1,47 @@
+---
+- name: Ensure shared OpenCode directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: debian
+    group: debian
+    mode: "2775"
+  loop:
+    - /data/workspaces
+    - /data/opencode-worktrees
+  register: openchamber_shared_dirs
+
+- name: Ensure ACL tooling is installed
+  ansible.builtin.apt:
+    name: acl
+    state: present
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Keep group-writable defaults on the workspace root
+  ansible.builtin.command:
+    argv: [setfacl, -d, -m, "{{ item }}", /data/workspaces]
+  loop:
+    - g::rwx
+    - u::rwx
+  changed_when: false
+
+- name: Normalize workspace ownership once, then rely on inheritance
+  when: openchamber_shared_dirs is changed
+  block:
+    - name: Recursively set workspace group
+      ansible.builtin.file:
+        path: /data/workspaces
+        state: directory
+        group: debian
+        recurse: yes
+
+    - name: Set setgid on workspace directories
+      ansible.builtin.shell: find /data/workspaces -type d -exec chmod g+s {} +
+      changed_when: false
+
+    - name: Set default ACLs on workspace directories
+      ansible.builtin.shell: |
+        find /data/workspaces -type d -exec setfacl -d -m g::rwx {} +
+        find /data/workspaces -type d -exec setfacl -d -m u::rwx {} +
+      changed_when: false
