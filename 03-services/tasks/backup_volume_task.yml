@@ -6,11 +6,23 @@
     tar -czf {{ remote_tmp_dir }}/{{ volume_name }}.tar.gz \
       {% for pattern in exclude_patterns | default([]) %}--exclude={{ pattern | quote }} {% endfor %}.
 
+- name: "Hand backup to connection user: {{ volume_name }}"
+  file:
+    path: "{{ remote_tmp_dir }}/{{ volume_name }}.tar.gz"
+    owner: "{{ ansible_user | default('debian') }}"
+    group: "{{ ansible_user | default('debian') }}"
+    mode: '0600'
+
 - name: "Download backup: {{ volume_name }}"
+  # Fetch WITHOUT become: ansible.builtin.fetch falls back to slurp for the
+  # remote checksum when become is active, buffering the whole archive in
+  # memory and OOM-killing large volumes. Keep checksum validation enabled.
+  become: no
   fetch:
     src: "{{ remote_tmp_dir }}/{{ volume_name }}.tar.gz"
     dest: "{{ local_backup_dir }}/{{ stack_name }}/"
     flat: yes
+    validate_checksum: yes
 
 - name: Clean remote archive
   file:

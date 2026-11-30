@@ -5,7 +5,8 @@
   vars:
     # Where to save on your laptop (controller)
     local_backup_dir: "../backups"
-    remote_tmp_dir: "/tmp/docker_backups"
+    # Disk-backed staging (not /tmp, which may be tmpfs and consume RAM)
+    remote_tmp_dir: "/var/tmp/docker_backups"
 
   tasks:
     - name: Fail if stack name is missing
@@ -34,28 +35,36 @@
         msg: "No volumes found for stack '{{ stack_name }}'. Is the stack running or created?"
       when: stack_volumes.stdout_lines | length == 0
 
-    - name: Stop containers to ensure data consistency
-      shell: docker compose stop
-      args:
-        chdir: "/opt/stacks/{{ stack_name }}"
+    - name: Backup volumes (containers restart even if a task fails)
+      block:
+        - name: Stop containers to ensure data consistency
+          shell: docker compose stop
+          args:
+            chdir: "/opt/stacks/{{ stack_name }}"
 
-    - name: Create remote temp dir
-      file:
-        path: "{{ remote_tmp_dir }}"
-        state: directory
+        - name: Create remote temp dir
+          file:
+            path: "{{ remote_tmp_dir }}"
+            state: directory
 
-    - name: Backup each volume
-      include_tasks: tasks/backup_volume_task.yml
-      loop: "{{ stack_volumes.stdout_lines }}"
-      loop_control:
-        loop_var: volume_name
-      vars:
-        exclude_patterns: "{{ (volume_backup_excludes | default({})).get(volume_name, []) }}"
+        - name: Backup each volume
+          include_tasks: tasks/backup_volume_task.yml
+          loop: "{{ stack_volumes.stdout_lines }}"
+          loop_control:
+            loop_var: volume_name
+          vars:
+            exclude_patterns: "{{ (volume_backup_excludes | default({})).get(volume_name, []) }}"
+      always:
+        - name: Restart containers
+          shell: docker compose start
+          args:
+            chdir: "/opt/stacks/{{ stack_name }}"
 
-    - name: Restart containers
-      shell: docker compose start
-      args:
-        chdir: "/opt/stacks/{{ stack_name }}"
+        - name: Remove leftover remote archives for {{ stack_name }}
+          file:
+            path: "{{ remote_tmp_dir }}/{{ item }}.tar.gz"
+            state: absent
+          loop: "{{ stack_volumes.stdout_lines }}"
 
     # --- Encrypt & sync to S3 (controller-side, optional) ---
     - name: Set backup timestamp
