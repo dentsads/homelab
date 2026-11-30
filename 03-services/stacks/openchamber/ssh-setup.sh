@@ -5,6 +5,8 @@ if [ -n "$GITHUB_SSH_PRIVATE_KEY_B64" ]; then
     mkdir -p /home/openchamber/.ssh && chmod 700 /home/openchamber/.ssh
     echo "$GITHUB_SSH_PRIVATE_KEY_B64" | base64 -d > /home/openchamber/.ssh/id_ed25519
     chmod 600 /home/openchamber/.ssh/id_ed25519
+    ssh-keygen -y -f /home/openchamber/.ssh/id_ed25519 > /home/openchamber/.ssh/id_ed25519.pub
+    chmod 644 /home/openchamber/.ssh/id_ed25519.pub
     chown -R openchamber:openchamber /home/openchamber/.ssh
     ssh-keyscan github.com >> /home/openchamber/.ssh/known_hosts 2>/dev/null
 fi
@@ -16,4 +18,4 @@ if [ -S /var/run/docker.sock ]; then
 fi
 
 umask 002
-exec su openchamber -c "umask 002; sh /home/openchamber/openchamber-entrypoint.sh"
+exec su openchamber -c "cd /home/openchamber && umask 002 && sh /home/openchamber/openchamber-entrypoint.sh"

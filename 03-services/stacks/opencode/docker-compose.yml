@@ -19,8 +19,7 @@ services:
       # DeepSeek official API key
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
       # Server authentication
-      - OPENCODE_SERVER_PASSWORD=${OPENCODE_SERVER_PASSWORD}
-      - OPENCODE_SERVER_USERNAME=${OPENCODE_SERVER_USERNAME}
+      - OPENCODE_PASSWORD=${OPENCODE_SERVER_PASSWORD}
       # GitHub SSH key for git operations
       - GITHUB_SSH_PRIVATE_KEY_B64=${GITHUB_SSH_PRIVATE_KEY_B64}
       # GitHub Personal Access Token for gh CLI authentication
@@ -47,9 +46,9 @@ services:
       - ./config/opencode.json:/root/.config/opencode/opencode.json:ro
     working_dir: /home/openchamber/workspaces
     # Run the web server
-    command: ["web", "--port", "8085", "--hostname", "0.0.0.0"]
+    command: ["serve", "--port", "8085", "--hostname", "0.0.0.0"]
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - \"http://opencode:$OPENCODE_SERVER_PASSWORD@127.0.0.1:8085/global/health\" || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS -u \"opencode:${OPENCODE_PASSWORD}\" http://127.0.0.1:8085/api/info >/dev/null || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3

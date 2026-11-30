@@ -1,4 +1,4 @@
-FROM ghcr.io/anomalyco/opencode:latest
+FROM ghcr.io/anomalyco/opencode:2.4.3
 
 RUN apk add --no-cache \
     bash ca-certificates curl git jq openssh-client wget

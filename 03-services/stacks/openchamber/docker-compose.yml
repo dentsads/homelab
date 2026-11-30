@@ -9,12 +9,12 @@ services:
     restart: unless-stopped
     network_mode: host
     environment:
-      # Connect to the existing OpenCode server with auth in URL
-      - OPENCODE_HOST=http://opencode:${OPENCODE_SERVER_PASSWORD}@127.0.0.1:8085
+      # Connect to the existing OpenCode server
+      - OPENCODE_HOST=http://127.0.0.1:8085
       # Skip starting a local OpenCode instance
       - OPENCODE_SKIP_START=true
       # Server credentials for the OpenCode API
-      - OPENCODE_SERVER_PASSWORD=${OPENCODE_SERVER_PASSWORD}
+      - OPENCODE_PASSWORD=${OPENCODE_SERVER_PASSWORD}
       # Web UI password
       - OPENCHAMBER_UI_PASSWORD=${OPENCHAMBER_UI_PASSWORD}
       # Bind only to localhost (Caddy handles TLS/ingress)
