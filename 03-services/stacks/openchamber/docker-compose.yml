@@ -1,13 +1,33 @@
 version: '3.8'
 
 services:
+  # One-shot helper that populates the shared tools volume used by openchamber.
+  # Runs before openchamber starts (see depends_on below).
+  openchamber-tools:
+    image: alpine:3.24
+    container_name: openchamber-tools
+    restart: "no"
+    command: ["sh", "/src/tools.sh"]
+    environment:
+      # Set FORCE_TOOLS=1 to re-download every tool even if already present.
+      - FORCE_TOOLS=${FORCE_TOOLS:-0}
+    volumes:
+      - openchamber_tools:/tools
+      - ./tools.sh:/src/tools.sh:ro
+      - ./local/git-wrapper.sh:/src/git-wrapper.sh:ro
+
   openchamber:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/openchamber/openchamber:2.8.2
     container_name: openchamber
     restart: unless-stopped
+    # Image defaults to USER openchamber; the setup script needs root to
+    # fix volume ownership and add the docker socket group.
+    user: "0:0"
+    entrypoint: ["sh", "/opt/custom/ssh-setup.sh"]
     network_mode: host
+    depends_on:
+      openchamber-tools:
+        condition: service_completed_successfully
     environment:
       # Connect to the existing OpenCode server
       - OPENCODE_HOST=http://127.0.0.1:8085
@@ -23,7 +43,11 @@ services:
       - GITHUB_SSH_PRIVATE_KEY_B64=${GITHUB_SSH_PRIVATE_KEY_B64}
       # GitHub Personal Access Token for gh CLI authentication
       - GITHUB_TOKEN=${GITHUB_TOKEN}
+      # Prepend the shared tools volume to the image's default PATH
+      - PATH=/opt/tools:/home/openchamber/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/bun-node-fallback-bin
     volumes:
+      - ./ssh-setup.sh:/opt/custom/ssh-setup.sh:ro
+      - openchamber_tools:/opt/tools:ro
       - openchamber_config:/home/openchamber/.config/openchamber
       - openchamber_opencode_data:/home/openchamber/.local/share/opencode
       # Shared worktree pool with OpenCode server (same path in both containers)
@@ -42,3 +66,4 @@ volumes:
   openchamber_opencode_state:
   openchamber_opencode_config:
   openchamber_ssh:
+  openchamber_tools:

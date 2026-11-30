@@ -1,0 +1,17 @@
+---
+- name: Stat local-only OpenChamber git wrapper
+  delegate_to: localhost
+  become: no
+  ansible.builtin.stat:
+    path: "{{ playbook_dir }}/stacks/{{ stack_name }}/local/git-wrapper.sh"
+  register: openchamber_git_wrapper
+
+- name: Fail when the OpenChamber git wrapper is missing
+  delegate_to: localhost
+  become: no
+  ansible.builtin.fail:
+    msg: >-
+      Missing {{ playbook_dir }}/stacks/{{ stack_name }}/local/git-wrapper.sh.
+      This file is gitignored and must exist on the deploy controller before
+      deploying this stack (the tools service bind-mounts it).
+  when: not openchamber_git_wrapper.stat.exists

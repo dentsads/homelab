@@ -2,11 +2,12 @@ version: '3.8'
 
 services:
   opencode:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/anomalyco/opencode:2.4.3
     container_name: opencode-server
     restart: unless-stopped
+    # Install runtime tooling (git/gh/docker/act/uv/modal) before starting the
+    # server, then delegate to ssh-setup.sh which execs `opencode`.
+    entrypoint: ["sh", "/opt/custom/tools.sh"]
     environment:
       # OpenRouter API Key for LLM access
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
@@ -30,10 +31,15 @@ services:
       # Secondary Modal token pair for explicit use by tooling
       - MODAL_TOKEN_ID2=${MODAL_TOKEN_ID2}
       - MODAL_TOKEN_SECRET2=${MODAL_TOKEN_SECRET2}
+      # uv installs uv/uvx/modal here
+      - PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     ports:
       # Bind to localhost only - Caddy will proxy
       - "127.0.0.1:8085:8085"
     volumes:
+      # Runner scripts (mounted so no custom image is required)
+      - ./tools.sh:/opt/custom/tools.sh:ro
+      - ./ssh-setup.sh:/opt/custom/ssh-setup.sh:ro
       # Persistent storage for OpenCode config and auth
       - opencode_config:/root/.local/share/opencode
       # Shared worktree pool with OpenChamber (same path in both containers)
@@ -48,11 +54,12 @@ services:
     # Run the web server
     command: ["serve", "--port", "8085", "--hostname", "0.0.0.0"]
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS -u \"opencode:${OPENCODE_PASSWORD}\" http://127.0.0.1:8085/api/info >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS -u \"opencode:$$OPENCODE_PASSWORD\" http://127.0.0.1:8085/api/info >/dev/null || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
+      # First start installs packages and downloads tools.
+      start_period: 300s
 
 volumes:
   opencode_config:

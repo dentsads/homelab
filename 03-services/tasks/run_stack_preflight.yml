@@ -1,0 +1,11 @@
+---
+- name: Check for stack preflight
+  delegate_to: localhost
+  become: no
+  stat:
+    path: "{{ playbook_dir }}/stacks/{{ stack_name }}/preflight.yml"
+  register: stack_preflight
+
+- name: Run stack preflight
+  include_tasks: "{{ playbook_dir }}/stacks/{{ stack_name }}/preflight.yml"
+  when: stack_preflight.stat.exists
