@@ -4,6 +4,7 @@
   become: no
   ansible.builtin.stat:
     path: "{{ playbook_dir }}/stacks/{{ stack_name }}/local/git-wrapper.sh"
+    checksum_algorithm: sha256
   register: openchamber_git_wrapper
 
 - name: Fail when the OpenChamber git wrapper is missing
@@ -15,3 +16,21 @@
       This file is gitignored and must exist on the deploy controller before
       deploying this stack (the tools service bind-mounts it).
   when: not openchamber_git_wrapper.stat.exists
+
+- name: Fail when the OpenChamber git wrapper is stale
+  delegate_to: localhost
+  become: no
+  ansible.builtin.fail:
+    msg: >-
+      {{ playbook_dir }}/stacks/{{ stack_name }}/local/git-wrapper.sh does not
+      match the committed checksum in git-wrapper.sha256 (expected
+      {{ openchamber_git_wrapper_expected }}, got
+      {{ openchamber_git_wrapper.stat.checksum }}). The wrapper is gitignored,
+      so copy the current version over from the VM:
+      /data/workspaces/homelab/03-services/stacks/{{ stack_name }}/local/git-wrapper.sh
+  vars:
+    openchamber_git_wrapper_expected: >-
+      {{ lookup('file', playbook_dir + '/stacks/' + stack_name + '/git-wrapper.sha256') | trim }}
+  when:
+    - openchamber_git_wrapper.stat.exists
+    - openchamber_git_wrapper.stat.checksum != openchamber_git_wrapper_expected

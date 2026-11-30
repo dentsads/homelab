@@ -35,5 +35,13 @@ if [ -S /var/run/docker.sock ]; then
     usermod -aG "$(getent group "$DOCKER_GID" | cut -d: -f1)" openchamber
 fi
 
+# Put the wrapper in front of /usr/bin/git so no PATH can bypass it: the web
+# terminal starts a login shell, which resets PATH and drops /opt/tools.
+if ! cmp -s /opt/tools/git /usr/bin/git; then
+    cp -a /usr/bin/git /usr/bin/git.real
+fi
+cp /opt/tools/git /usr/bin/git.new && chmod 755 /usr/bin/git.new && mv -f /usr/bin/git.new /usr/bin/git
+echo "[ssh-setup] git wrapper sha256: $(sha256sum /usr/bin/git | cut -d' ' -f1)"
+
 umask 002
 exec su openchamber -c "export PATH=/opt/tools:/home/openchamber/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/bun-node-fallback-bin; cd /home/openchamber && umask 002 && exec sh /home/openchamber/openchamber-entrypoint.sh"
