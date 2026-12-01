@@ -4,13 +4,20 @@
 # off to ssh-setup.sh which execs the `opencode` server.
 set -eu
 
+if [ ! -f /opt/custom/git-wrapper.sh ]; then
+    echo "opencode-tools: missing /opt/custom/git-wrapper.sh" >&2
+    echo "opencode-tools: ensure 03-services/stacks/opencode/local/git-wrapper.sh exists on the deploy controller" >&2
+    exit 1
+fi
+
 need_apk=0
 for cmd in bash curl git jq ssh-keygen wget getent; do
     command -v "$cmd" >/dev/null 2>&1 || need_apk=1
 done
+[ -f /usr/share/zoneinfo/Europe/Berlin ] || need_apk=1
 if [ "$need_apk" -eq 1 ]; then
     apk add --no-cache \
-        bash ca-certificates curl git jq openssh-client wget musl-utils
+        bash ca-certificates curl git jq openssh-client wget musl-utils tzdata
 fi
 
 GH_VERSION=2.67.0
@@ -84,5 +91,8 @@ if [ ! -x /root/.local/bin/uv ] || [ ! -x /root/.local/bin/modal ]; then
     curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
     /root/.local/bin/uv tool install "modal==${MODAL_VERSION}"
 fi
+
+cp /opt/custom/git-wrapper.sh /usr/local/bin/git
+chmod 755 /usr/local/bin/git
 
 exec sh /opt/custom/ssh-setup.sh "$@"

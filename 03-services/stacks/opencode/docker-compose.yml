@@ -40,6 +40,7 @@ services:
       # Runner scripts (mounted so no custom image is required)
       - ./tools.sh:/opt/custom/tools.sh:ro
       - ./ssh-setup.sh:/opt/custom/ssh-setup.sh:ro
+      - ./local/git-wrapper.sh:/opt/custom/git-wrapper.sh:ro
       # Persistent storage for OpenCode config and auth
       - opencode_config:/root/.local/share/opencode
       # Shared worktree pool with OpenChamber (same path in both containers)
